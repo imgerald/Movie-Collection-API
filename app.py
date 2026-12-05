@@ -109,6 +109,8 @@ def create_app(test_config=None):
         url_prefix="/apidocs"
     )
 
+    
+    
     # Serve the OpenAPI specification file
     @app.route("/openapi.yaml")
     def openapi_spec():
@@ -128,6 +130,10 @@ def create_app(test_config=None):
             "version": "1.0",
             "endpoints": "/api/v1/movies"
         }), 200
+
+    @app.route("/health")
+    def health():
+        return {"status": "healthy"}, 200
 
     # GET all movies
     @app.route("/api/v1/movies", methods=["GET"])
@@ -233,7 +239,7 @@ def create_app(test_config=None):
 
     return app
 
-
+    
 # Create the normal application when running app.py directly.
 app = create_app()
 
