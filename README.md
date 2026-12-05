@@ -294,3 +294,102 @@ Movie-Collection-API/
 **Testing Tools:** Postman and Pytest
 
 **API Version:** 1.0.0
+
+
+
+# CI/CD Documentation
+
+## 1. Tools Used
+
+This project uses the following tools for Continuous Integration and Continuous Deployment:
+
+- **GitHub:** Hosts the Movie Collection API source code.
+- **GitHub Actions:** Automates testing, artifact creation, and deployment.
+- **Render:** Hosts the API and makes it accessible online.
+- **Pytest:** Runs automated tests to verify API functionality.
+- **Gunicorn:** Runs the Flask application in the production environment.
+
+## 2. CI/CD Pipeline Overview
+
+The project uses GitHub Actions to automate the API development and deployment process.
+
+Pipeline workflow:
+
+1. A developer pushes code changes to the main branch.
+2. GitHub Actions automatically starts the workflow.
+3. Python dependencies are installed.
+4. Automated tests are executed using pytest.
+5. If tests pass, a ZIP deployment artifact is created.
+6. The artifact is uploaded to GitHub Actions.
+7. GitHub Actions triggers deployment to Render.
+8. A health check verifies that the deployed API is responding.
+
+## 3. Manual Pipeline Trigger
+
+The workflow can also be triggered manually through GitHub Actions.
+
+Steps:
+
+1. Open the GitHub repository.
+2. Navigate to the Actions tab.
+3. Select Movie Collection API CI/CD.
+4. Click Run workflow.
+5. Select the main branch.
+6. Click Run workflow again.
+
+The manually triggered workflow runs the testing and artifact creation jobs. Automatic deployment is configured for successful pushes to the main branch.
+
+## 4. Deployment Configuration
+
+The API is deployed using Render.
+
+Build Command:
+pip install -r requirements.txt
+
+Start Command:
+gunicorn app:app
+
+The deployed API is accessible through its assigned Render URL.
+
+## 5. Automated Testing and Deployment
+
+The pipeline includes three jobs:
+
+### Build and Test API
+- Checks out the source code.
+- Sets up Python 3.13.
+- Installs project dependencies.
+- Runs automated tests using pytest.
+
+### Create Deployment Artifact
+- Creates a ZIP distribution of the API.
+- Excludes unnecessary development files.
+- Uploads the ZIP file as a GitHub Actions artifact.
+
+### Deploy API to Render
+- Runs only after testing and artifact creation succeed.
+- Triggers deployment through the Render Deploy Hook.
+- Checks the API health endpoint after deployment.
+
+## 6. Health Check
+
+The API includes a health endpoint:
+
+GET /health
+
+Expected response:
+
+{
+    "status": "healthy",
+    "message": "Automatic deployment successful!"
+}
+
+This endpoint is used to verify that the deployed API is responding successfully.
+
+## 7. Deployment URL
+
+Render Deployment:
+https://movie-collection-api-5mvy.onrender.com/
+
+Swagger Documentation:
+https://movie-collection-api-5mvy.onrender.com/apidocs/
