@@ -1,0 +1,280 @@
+
+openapi: 3.0.3
+
+info:
+  title: Movie Collection API
+  description: >
+    A RESTful API for managing a personal movie collection.
+    Users can create, retrieve, update, and delete movie records.
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+
+tags:
+  - name: Movies
+    description: Operations for managing movie records
+
+paths:
+
+  /api/v1/movies:
+
+    get:
+      tags:
+        - Movies
+      summary: Retrieve all movies
+      description: Returns all movies stored in the collection.
+      responses:
+        "200":
+          description: Movies retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 1
+                  movies:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Movie"
+              example:
+                count: 1
+                movies:
+                  - id: 1
+                    title: Interstellar
+                    genre: Sci-Fi
+                    director: Christopher Nolan
+                    release_year: 2014
+                    rating: 9.5
+                    status: Completed
+                    description: A team of explorers travels through a wormhole.
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+
+    post:
+      tags:
+        - Movies
+      summary: Create a movie
+      description: Adds a new movie to the collection.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovieInput"
+            example:
+              title: Interstellar
+              genre: Sci-Fi
+              director: Christopher Nolan
+              release_year: 2014
+              rating: 9.5
+              status: Completed
+              description: A team of explorers travels through a wormhole.
+      responses:
+        "201":
+          description: Movie created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+
+  /api/v1/movies/{movie_id}:
+
+    parameters:
+      - name: movie_id
+        in: path
+        required: true
+        description: The unique ID of the movie.
+        schema:
+          type: integer
+          example: 1
+
+    get:
+      tags:
+        - Movies
+      summary: Retrieve a movie by ID
+      description: Returns a specific movie using its ID.
+      responses:
+        "200":
+          description: Movie retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+
+    put:
+      tags:
+        - Movies
+      summary: Update a movie
+      description: Replaces the movie's data using its ID. Include the complete movie data in the request body.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovieInput"
+            example:
+              title: Interstellar Updated
+              genre: Sci-Fi
+              director: Christopher Nolan
+              release_year: 2014
+              rating: 10
+              status: Completed
+              description: An amazing science fiction movie.
+      responses:
+        "200":
+          description: Movie updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+
+    delete:
+      tags:
+        - Movies
+      summary: Delete a movie
+      description: Permanently deletes a movie using its ID.
+      responses:
+        "200":
+          description: Movie deleted successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Movie deleted successfully.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+
+components:
+
+  schemas:
+
+    MovieInput:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          example: Interstellar
+        genre:
+          type: string
+          nullable: true
+          maxLength: 100
+          example: Sci-Fi
+        director:
+          type: string
+          nullable: true
+          maxLength: 150
+          example: Christopher Nolan
+        release_year:
+          type: integer
+          nullable: true
+          minimum: 1888
+          maximum: 2100
+          example: 2014
+        rating:
+          type: number
+          format: float
+          nullable: true
+          minimum: 0
+          maximum: 10
+          example: 9.5
+        status:
+          type: string
+          enum:
+            - Plan to Watch
+            - Watching
+            - Completed
+          default: Plan to Watch
+          example: Completed
+        description:
+          type: string
+          nullable: true
+          example: A team of explorers travels through a wormhole.
+
+    Movie:
+      allOf:
+        - $ref: "#/components/schemas/MovieInput"
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+              example: 1
+
+    MovieResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Movie created successfully.
+        movie:
+          $ref: "#/components/schemas/Movie"
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Movie not found.
+
+  responses:
+
+    BadRequest:
+      description: Invalid request body or movie data.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            missingTitle:
+              summary: Missing movie title
+              value:
+                error: Movie title is required.
+            invalidRating:
+              summary: Invalid rating
+              value:
+                error: Rating must be between 0 and 10.
+
+    NotFound:
+      description: The requested movie does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: Movie not found.
+
+    MethodNotAllowed:
+      description: The HTTP method is not allowed for this endpoint.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: The HTTP method is not allowed for this endpoint.
